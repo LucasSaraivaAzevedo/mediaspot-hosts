@@ -1,0 +1,27 @@
+# ============================================================
+#  MEDIASPOT - lista de dominios a bloquear (hosts blocklist)
+# ============================================================
+#
+# COMO EDITAR:
+#   - Cada linha e um dominio a bloquear. Podes escrever so o
+#     dominio (ex.: exemplo.com) que o script poe "0.0.0.0"
+#     automaticamente, OU a linha completa "0.0.0.0 exemplo.com".
+#   - Linhas que comecam por "#" sao comentarios (ignoradas).
+#   - Linhas vazias sao ignoradas.
+#   - Grava aqui no GitHub e depois corre o Update-MediaspotHosts.ps1
+#     em cada PC (Ze e Rita) para aplicar.
+#
+# NOTA: bloquear um dominio bloqueia-o para TODO o PC. Convem
+#       nao bloquear dominios que a loja precisa (ex.: redes
+#       sociais usadas para clientes, infomaniak, etc.).
+#
+# ------------------------------------------------------------
+#  Exemplos (remove o "#" da frente para os activar):
+# ------------------------------------------------------------
+# exemplo-a-bloquear.com
+# www.exemplo-a-bloquear.com
+# 0.0.0.0 outro-site.pt
+#
+# ------------------------------------------------------------
+#  A tua lista comeca aqui:
+# ------------------------------------------------------------
