@@ -22,7 +22,16 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$ListUrl = 'https://raw.githubusercontent.com/LucasSaraivaAzevedo/mediaspot-hosts/main/blocklist.hosts',
+    # Repositorio da lista (publico). Por defeito resolve sempre o ultimo
+    # commit de 'main' e descarrega a versao imutavel desse commit, para
+    # nunca apanhar a cache antiga do raw.githubusercontent.
+    [string]$Owner  = 'LucasSaraivaAzevedo',
+    [string]$Repo   = 'mediaspot-hosts',
+    [string]$Branch = 'main',
+    [string]$File   = 'blocklist.hosts',
+    # Override directo do URL da lista (usado para testes com commit fixo).
+    # Se indicado, ignora a resolucao de SHA acima.
+    [string]$ListUrl,
     [switch]$Remove
 )
 
@@ -85,14 +94,21 @@ if ($Remove) {
     return
 }
 
-# --- 3. Descarregar a lista do GitHub (sem cache) --------------------------
-$url = $ListUrl + '?cb=' + [DateTime]::UtcNow.Ticks
-Write-Log "A descarregar lista: $ListUrl"
+# --- 3. Descarregar a lista do GitHub (versao imutavel, sem cache) ---------
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ua = @{ 'User-Agent' = 'mediaspot-hosts-sync'; 'Cache-Control' = 'no-cache'; 'Pragma' = 'no-cache' }
 try {
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30 `
-                -Headers @{ 'Cache-Control' = 'no-cache'; 'Pragma' = 'no-cache' }
-    $raw = $resp.Content
+    if ($ListUrl) {
+        $url = $ListUrl
+    } else {
+        # Resolve o SHA do ultimo commit de $Branch e usa o raw fixado a esse
+        # commit -> nunca apanha a cache do CDN (o raw de 'main' fica ate ~5min preso).
+        $api = "https://api.github.com/repos/$Owner/$Repo/commits/$Branch"
+        $sha = (Invoke-RestMethod -Uri $api -Headers $ua -TimeoutSec 30).sha
+        $url = "https://raw.githubusercontent.com/$Owner/$Repo/$sha/$File"
+    }
+    Write-Log "A descarregar lista: $url"
+    $raw = (Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30 -Headers $ua).Content
 } catch {
     Write-Log "ERRO ao descarregar a lista: $($_.Exception.Message). hosts NAO alterado."
     throw
