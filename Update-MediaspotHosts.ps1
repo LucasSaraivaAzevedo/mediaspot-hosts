@@ -107,7 +107,7 @@ $out = New-Object System.Collections.Generic.List[string]
 $kept | ForEach-Object { $out.Add($_) }
 $out.Add('')
 $out.Add($MarkerStart)
-$out.Add("# Actualizado: {0}  ({1} dominios)" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $entries.Count)
+$out.Add(("# Actualizado: {0}  ({1} dominios)" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $entries.Count))
 $entries | ForEach-Object { $out.Add($_) }
 $out.Add($MarkerEnd)
 
