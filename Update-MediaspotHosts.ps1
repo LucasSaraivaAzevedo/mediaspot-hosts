@@ -33,6 +33,15 @@ $HostsPath   = "$env:WinDir\System32\drivers\etc\hosts"
 $LogDir      = 'C:\ProgramData\Mediaspot'
 $LogPath     = Join-Path $LogDir 'hosts-sync.log'
 
+function Clear-ReadOnly([string]$path) {
+    if (Test-Path $path) {
+        $it = Get-Item $path -Force
+        if ($it.Attributes -band [IO.FileAttributes]::ReadOnly) {
+            Set-ItemProperty -Path $path -Name IsReadOnly -Value $false
+        }
+    }
+}
+
 function Write-Log([string]$msg) {
     $line = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
     Write-Host $line
@@ -53,6 +62,7 @@ if (-not $isAdmin) {
 
 # --- 2. Ler o hosts actual e remover qualquer bloco Mediaspot anterior -----
 if (-not (Test-Path $HostsPath)) { Set-Content -Path $HostsPath -Value '' -Encoding ASCII }
+Clear-ReadOnly $HostsPath   # o hosts costuma vir com atributo ReadOnly (proteccao anti-tamper)
 $original = Get-Content -Path $HostsPath -Encoding UTF8
 $kept = New-Object System.Collections.Generic.List[string]
 $inBlock = $false
